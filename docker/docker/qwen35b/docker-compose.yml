@@ -1,0 +1,49 @@
+services:
+  llama-qwen35b:
+    image: ghcr.io/ggml-org/llama.cpp:server-cuda
+    container_name: llama-qwen35b
+    restart: no
+    ports:
+      - "9999:9999"
+    volumes:
+      - /mnt/data1/models:/models
+    mem_limit: 30g 
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    # 启动命令参数
+    command: [
+      "-m", "/models/Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf",
+      "-ngl", "all",
+      "-mg", "0",
+      "-c", "32000",
+      "-ts", "1",
+      "-sm", "layer",
+      "-np", "-1",
+      "-ctk", "q8_0",
+      "-ctv", "q8_0",
+      "-t", "6",
+      "-b", "2048",
+      "-ub", "512",
+      "--temp", "1.0",
+      "--top-p", "0.95",
+      "--top-k", "20",
+      "--repeat-penalty", "1",
+      "-s", "-1",
+      "-n", "-1",
+      "--perf",
+      "-fa", "on",
+      "--n-cpu-moe", "36",
+      "--load-mode", "none",
+      "--presence-penalty", "0",
+      "--min-p", "0.0",
+      "--host", "0.0.0.0",
+      "--port", "9999",
+      "--reasoning", "auto",
+      "--spec-type", "draft-mtp",
+      "--spec-draft-n-max", "2"
+    ]

@@ -1,0 +1,12 @@
+services:
+  deeptutor:
+    image: ghcr.io/hkuds/deeptutor:latest
+    container_name: deeptutor
+    ports:
+      - "127.0.0.1:3782:3782"
+    volumes:
+      - ./data:/app/data
+      - "/mnt/data2/Documents/Linox's Vault:/app/obsidian_vault"
+    restart: no
+    environment:
+      - DEEPTUTOR_EXTRAS=parse-markitdown
