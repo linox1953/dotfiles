@@ -1,8 +1,24 @@
 export KEYTIMEOUT=1
+export EDITOR="nvim"
+export VISUAL="nvim"
 
 if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
   source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
 fi
+
+typeset -U path PATH
+path=(
+  $HOME/.local/bin
+  $HOME/.opencode/bin
+  $HOME/.local/share/pnpm/bin
+  $HOME/miniconda3/condabin
+  $HOME/.nvm/versions/node/v26.13.0/bin
+  $HOME/.cargo/bin
+  /usr/local/cuda/bin
+  $path
+)
+export PNPM_HOME="$HOME/.local/share/pnpm"
+export CUDA_HOME=/usr/local/cuda
 
 # 历史记录配置
 HISTFILE=~/.zsh_history
@@ -16,8 +32,7 @@ setopt hist_ignore_dups
 # 加载 fzf (模糊搜索)
 source /usr/share/doc/fzf/examples/key-bindings.zsh
 source /usr/share/doc/fzf/examples/completion.zsh
-export FZF_DEFAULT_OPTS="
---info inline
+export FZF_DEFAULT_OPTS="--info inline
 --preview 'batcat --color=always --style=numbers --line-range :500 {} 2>/dev/null'
 --preview-window right,hidden,wrap,border-horizontal
 --bind 'ctrl-/:change-preview-window(60%|hidden)'"
@@ -51,28 +66,26 @@ source /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 # Zsh 的 Vi 模式
 bindkey -v
 
-
 # 修复 Vi 插入模式下的退格键失效问题
-
 # 将两种常见的退格键编码（^? 和 ^H）绑定到删除动作
 bindkey '^?' backward-delete-char
 bindkey '^H' backward-delete-char
-
-# 确保在 Vi 插入模式 (viins) 下强行绑定
 bindkey -M viins '^?' backward-delete-char
 bindkey -M viins '^H' backward-delete-char
-
-# 确保 Delete 键正常删光标右边的字符
 bindkey -M viins '^[[3~' delete-char
 
-export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
-[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
+# 懒加载 nvm
+nvm() {
+  unset -f nvm node npm npx
+  export NVM_DIR="$HOME/.nvm"
+  [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
+  [ -s "$NVM_DIR/bash_completion" ] && . "$NVM_DIR/bash_completion"
+  nvm "$@"
+}
+node() { unset -f node; nvm >/dev/null 2>&1; node "$@"; }
+npm()  { unset -f npm;  nvm >/dev/null 2>&1; npm "$@"; }
+npx()  { unset -f npx;  nvm >/dev/null 2>&1; npx "$@"; }
 
-export PATH="$PATH:/home/linox/.local/bin"
-
-export EDITOR="nvim"
-export VISUAL="nvim"
 
 function y() {
 	local tmp cwd; tmp="$(mktemp -t "yazi-cwd.XXXXXX")"
@@ -81,4 +94,12 @@ function y() {
 	[ "$cwd" != "$PWD" ] && [ -d "$cwd" ] && builtin cd -- "$cwd" || builtin true
 	command rm -f -- "$tmp"
 }
+
+# >>> conda initialize >>>
+conda() {
+  unset -f conda
+  eval "$("$HOME/miniconda3/bin/conda" shell.zsh hook 2>/dev/null)"
+  conda "$@"
+}
+# <<< conda initialize <<<
 
