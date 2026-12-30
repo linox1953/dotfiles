@@ -2,6 +2,8 @@ export KEYTIMEOUT=1
 export EDITOR="nvim"
 export VISUAL="nvim"
 
+ZLE_RPROMPT_INDENT=0
+
 if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
   source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
 fi
@@ -48,9 +50,9 @@ source ~/powerlevel10k/powerlevel10k.zsh-theme
 
 # 加载别名和工具
 alias bat='batcat --number'
-alias ls='eza --icons'
-alias ll='eza -lh --icons --group-directories-first'
-alias la='eza -lah --icons --group-directories-first'
+ls() { eza --icons "$@"; }
+ll() { eza -lh --icons --group-directories-first "$@"; }
+la() { eza -lah --icons --group-directories-first "$@"; }
 alias grep='grep --color=auto'
 alias fgrep='fgrep --color=auto'
 alias egrep='egrep --color=auto'
@@ -73,6 +75,14 @@ bindkey '^H' backward-delete-char
 bindkey -M viins '^?' backward-delete-char
 bindkey -M viins '^H' backward-delete-char
 bindkey -M viins '^[[3~' delete-char
+
+# kitty shell integration 不会自动进入 tmux，手动加载以保留光标形状等集成
+if [[ -n "$KITTY_INSTALLATION_DIR" && -z "${KITTY_SHELL_INTEGRATION-}" && -z "${_ksi_state-}" ]]; then
+  export KITTY_SHELL_INTEGRATION="enabled"
+  autoload -Uz -- "$KITTY_INSTALLATION_DIR"/shell-integration/zsh/kitty-integration
+  kitty-integration
+  unfunction kitty-integration
+fi
 
 # 懒加载 nvm
 nvm() {
@@ -102,4 +112,3 @@ conda() {
   conda "$@"
 }
 # <<< conda initialize <<<
-
