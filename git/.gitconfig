@@ -5,14 +5,17 @@
 [user]
 	name = Lin Lijian
 	email = linox1953@outlook.com
+	signingkey = /home/linox/.ssh/id_ed25519.pub
 [init]
   defaultBranch = main
 [alias]
   st = status -sb
   df = diff
   ds = diff --staged
-  lg = log --oneline --graph --decorate --all -20
+  lg = log --oneline --graph --decorate -20
   last = log -1 --stat
+  br = branch -vv
+  bd = branch -D
   sw = switch
   sc = switch -c
   ap = add -p
@@ -20,5 +23,31 @@
   ca = commit --amend --no-edit
   unstage = restore --staged
   undo = reset --soft HEAD~1
-  plf = pull --ff-only
+  pl = pull --ff-only
+  ph = push
   phf = push --force-with-lease
+  wt = worktree
+  wtl = worktree list
+  wta = worktree add
+  wtr = worktree remove
+  wtp = worktree prune
+[credential "https://github.com"]
+	helper = 
+	helper = !/usr/bin/gh auth git-credential
+[credential "https://gist.github.com"]
+	helper = 
+  helper = !/usr/bin/gh auth git-credential
+[core]
+	pager = delta
+[include]
+	path = /home/linox/.config/delta/themes.gitconfig
+[delta]
+	features = mellow-barbet
+[gpg]
+	format = ssh
+[commit]
+	gpgsign = true
+[gpg "ssh"]
+	allowedSignersFile = /home/linox/.ssh/allowed_signers
+[tag]
+	gpgsign = true
